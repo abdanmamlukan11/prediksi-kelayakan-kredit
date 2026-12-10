@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Prediksi Kelayakan Kredit - Vue.js</title>
+  <script>
+  const urlVue = "https://" + "unpkg.com" + "/vue@3/dist/vue.global.js";
+  document.write('<script src="' + urlVue + '"><\/script>');
+</script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 30px; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2 { text-align: center; color: #2c3e50; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    button { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #219150; }
+    .hasil { margin-top: 20px; padding: 15px; border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold; }
+    .setuju { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .tolak { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+
+<div id="app" class="container">
+  <h2>Sistem Prediksi Kelayakan Kredit</h2>
+  
+  <div class="form-group">
+    <label>Jenis Kelamin</label>
+    <select v-model="form.Gender"><option value="1">Laki-laki</option><option value="0">Perempuan</option></select>
+  </div>
+  <div class="form-group">
+    <label>Status Pernikahan</label>
+    <select v-model="form.Married"><option value="1">Menikah</option><option value="0">Belum Menikah</option></select>
+  </div>
+  <div class="form-group">
+    <label>Jumlah Tanggungan</label>
+    <select v-model="form.Dependents"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3+</option></select>
+  </div>
+  <div class="form-group">
+    <label>Pendidikan</label>
+    <select v-model="form.Education"><option value="0">Lulusan Perguruan Tinggi</option><option value="1">Bukan Lulusan PT</option></select>
+  </div>
+  <div class="form-group">
+    <label>Wiraswasta</label>
+    <select v-model="form.Self_Employed"><option value="0">Tidak</option><option value="1">Ya</option></select>
+  </div>
+  <div class="form-group">
+    <label>Pendapatan Pemohon (per bulan)</label>
+    <input type="number" v-model="form.ApplicantIncome">
+  </div>
+  <div class="form-group">
+    <label>Pendapatan Pasangan (per bulan)</label>
+    <input type="number" v-model="form.CoapplicantIncome">
+  </div>
+  <div class="form-group">
+    <label>Jumlah Pinjaman (dalam ribuan)</label>
+    <input type="number" v-model="form.LoanAmount">
+  </div>
+  <div class="form-group">
+    <label>Jangka Waktu Cicilan (bulan)</label>
+    <input type="number" v-model="form.Loan_Amount_Term">
+  </div>
+  <div class="form-group">
+    <label>Riwayat Kredit Sebelumnya</label>
+    <select v-model="form.Credit_History"><option value="1">Baik (Memenuhi Syarat)</option><option value="0">Bermasalah</option></select>
+  </div>
+  <div class="form-group">
+    <label>Lokasi Properti</label>
+    <select v-model="form.Property_Area"><option value="2">Perkotaan</option><option value="1">Semi-Kota</option><option value="0">Pedesaan</option></select>
+  </div>
+
+  <button @click="cekKelayakan">Cek Kelayakan Kredit</button>
+
+  <div v-if="hasil" :class="['hasil', hasil.kode === 1 ? 'setuju' : 'tolak']">
+    Keputusan Sistem: {{ hasil.status }} <br>
+    <small>Tingkat Keyakinan Model: {{ hasil.keyakinan }}%</small>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+createApp({
+  data() {
+    return {
+      form: {
+        Gender: 1, Married: 1, Dependents: 0, Education: 0, Self_Employed: 0,
+        ApplicantIncome: 5000, CoapplicantIncome: 1500, LoanAmount: 120,
+        Loan_Amount_Term: 360, Credit_History: 1, Property_Area: 2
+      },
+      hasil: null
+    }
+  },
+  methods: {
+    async cekKelayakan() {
+      try {
+        const alamatApi = "http://" + "127.0.0.1:5000/prediksi";
+        const res = await fetch(alamatApi, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.form)
+        });
+        this.hasil = await res.json();
+      } catch (err) {
+        alert("Gagal terhubung ke server Python! Pastikan python app.py sedang berjalan di VS Code.");
+      }
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
