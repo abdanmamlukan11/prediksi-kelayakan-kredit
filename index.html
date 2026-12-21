@@ -1,109 +1,564 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Prediksi Kelayakan Kredit - Vue.js</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Prediksi Kelayakan Kredit</title>
+
   <script>
-  const urlVue = "https://" + "unpkg.com" + "/vue@3/dist/vue.global.js";
-  document.write('<script src="' + urlVue + '"><\/script>');
-</script>
+    const urlVue = "https://" + "unpkg.com" + "/vue@3/dist/vue.global.js";
+    document.write('<script src="' + urlVue + '"><\/script>');
+  </script>
+
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 30px; }
-    .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    h2 { text-align: center; color: #2c3e50; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
-    input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-    button { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 10px; }
-    button:hover { background: #219150; }
-    .hasil { margin-top: 20px; padding: 15px; border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold; }
-    .setuju { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-    .tolak { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #26364a;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #142d4e;
+      color: white;
+      padding: 20px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: bold;
+      letter-spacing: .5px;
+    }
+
+    .brand span {
+      color: #55c5ad;
+    }
+
+    .top-label {
+      font-size: 12px;
+      color: #d1deec;
+      border: 1px solid #55708e;
+      padding: 8px 14px;
+      border-radius: 20px;
+    }
+
+    .main {
+      max-width: 1400px;
+      margin: 45px auto;
+      padding: 0 35px;
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .intro {
+      background: linear-gradient(145deg, #173b63, #102943);
+      color: white;
+      border-radius: 18px;
+      padding: 38px 32px;
+      min-height: 520px;
+      box-shadow: 0 12px 30px rgba(20, 45, 78, .13);
+      position: sticky;
+      top: 25px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(85, 197, 173, .15);
+      color: #75e0c7;
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 25px;
+    }
+
+    .intro h1 {
+      font-size: 32px;
+      line-height: 1.3;
+      margin-bottom: 18px;
+    }
+
+    .intro h1 span {
+      color: #65d2ba;
+    }
+
+    .intro p {
+      color: #d0dce9;
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .info-title {
+      font-size: 14px;
+      margin-bottom: 15px;
+      color: #80dfca;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      font-size: 13px;
+      color: #e4edf5;
+    }
+
+    .info-icon {
+      background: rgba(255,255,255,.12);
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+
+    .intro-footer {
+      margin-top: 30px;
+      font-size: 12px;
+      color: #9db3c9;
+      line-height: 1.7;
+    }
+
+    .form-card {
+      background: white;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(30, 50, 75, .08);
+    }
+
+    .form-header {
+      margin-bottom: 27px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e8edf2;
+    }
+
+    .form-header h2 {
+      font-size: 24px;
+      color: #183858;
+      margin-bottom: 9px;
+    }
+
+    .form-header p {
+      font-size: 13px;
+      color: #77869a;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      font-size: 13px;
+      color: #315b80;
+      font-weight: bold;
+      margin-bottom: 17px;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 17px 20px;
+    }
+
+    .form-group {
+      margin-bottom: 0;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #344b63;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #d6dfe8;
+      border-radius: 8px;
+      background: #fbfcfe;
+      color: #26364a;
+      font-size: 13px;
+      outline: none;
+      transition: .2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #318bba;
+      box-shadow: 0 0 0 3px rgba(49,139,186,.10);
+      background: white;
+    }
+
+    .button {
+      width: 100%;
+      padding: 15px;
+      background: #168b68;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: .2s;
+    }
+
+    .button:hover {
+      background: #117454;
+      transform: translateY(-1px);
+    }
+
+    .button:disabled {
+      opacity: .65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .hasil {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 11px;
+      text-align: center;
+      font-weight: bold;
+      line-height: 1.7;
+      animation: muncul .3s ease;
+    }
+
+    .hasil strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .hasil small {
+      font-size: 13px;
+    }
+
+    .setuju {
+      background: #d9f4e5;
+      color: #12633e;
+      border: 1px solid #b6e7cc;
+    }
+
+    .tolak {
+      background: #fde2e4;
+      color: #982c3b;
+      border: 1px solid #f4c2c7;
+    }
+
+    .error {
+      margin-top: 15px;
+      padding: 13px;
+      background: #fff0d9;
+      color: #80520d;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 25px;
+      color: #8290a0;
+      font-size: 12px;
+    }
+
+    @keyframes muncul {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 850px) {
+      .main {
+        grid-template-columns: 1fr;
+        margin: 25px auto;
+        padding: 0 18px;
+      }
+
+      .intro {
+        position: static;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .topbar {
+        padding: 17px 20px;
+      }
+
+      .top-label {
+        display: none;
+      }
+
+      .intro, .form-card {
+        padding: 24px 20px;
+      }
+
+      .intro h1 {
+        font-size: 27px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group.full {
+        grid-column: auto;
+      }
+
+      .form-header h2 {
+        font-size: 21px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
-<div id="app" class="container">
-  <h2>Sistem Prediksi Kelayakan Kredit</h2>
-  
-  <div class="form-group">
-    <label>Jenis Kelamin</label>
-    <select v-model="form.Gender"><option value="1">Laki-laki</option><option value="0">Perempuan</option></select>
-  </div>
-  <div class="form-group">
-    <label>Status Pernikahan</label>
-    <select v-model="form.Married"><option value="1">Menikah</option><option value="0">Belum Menikah</option></select>
-  </div>
-  <div class="form-group">
-    <label>Jumlah Tanggungan</label>
-    <select v-model="form.Dependents"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3+</option></select>
-  </div>
-  <div class="form-group">
-    <label>Pendidikan</label>
-    <select v-model="form.Education"><option value="0">Lulusan Perguruan Tinggi</option><option value="1">Bukan Lulusan PT</option></select>
-  </div>
-  <div class="form-group">
-    <label>Wiraswasta</label>
-    <select v-model="form.Self_Employed"><option value="0">Tidak</option><option value="1">Ya</option></select>
-  </div>
-  <div class="form-group">
-    <label>Pendapatan Pemohon (per bulan)</label>
-    <input type="number" v-model="form.ApplicantIncome">
-  </div>
-  <div class="form-group">
-    <label>Pendapatan Pasangan (per bulan)</label>
-    <input type="number" v-model="form.CoapplicantIncome">
-  </div>
-  <div class="form-group">
-    <label>Jumlah Pinjaman (dalam ribuan)</label>
-    <input type="number" v-model="form.LoanAmount">
-  </div>
-  <div class="form-group">
-    <label>Jangka Waktu Cicilan (bulan)</label>
-    <input type="number" v-model="form.Loan_Amount_Term">
-  </div>
-  <div class="form-group">
-    <label>Riwayat Kredit Sebelumnya</label>
-    <select v-model="form.Credit_History"><option value="1">Baik (Memenuhi Syarat)</option><option value="0">Bermasalah</option></select>
-  </div>
-  <div class="form-group">
-    <label>Lokasi Properti</label>
-    <select v-model="form.Property_Area"><option value="2">Perkotaan</option><option value="1">Semi-Kota</option><option value="0">Pedesaan</option></select>
-  </div>
+<header class="topbar">
+  <div class="brand">KREDIT<span>SMART</span></div>
+  <div class="top-label">MACHINE LEARNING APPLICATION</div>
+</header>
 
-  <button @click="cekKelayakan">Cek Kelayakan Kredit</button>
+<div id="app" class="main">
 
-  <div v-if="hasil" :class="['hasil', hasil.kode === 1 ? 'setuju' : 'tolak']">
-    Keputusan Sistem: {{ hasil.status }} <br>
-    <small>Tingkat Keyakinan Model: {{ hasil.keyakinan }}%</small>
-  </div>
+  <section class="intro">
+    <div class="tag">● RANDOM FOREST CLASSIFIER</div>
+
+    <h1>
+      Sistem Prediksi
+      <span>Kelayakan Kredit</span>
+      Nasabah
+    </h1>
+
+    <p>
+      Aplikasi berbasis Machine Learning untuk membantu
+      menganalisis kelayakan pengajuan kredit nasabah
+      berdasarkan informasi dan riwayat keuangan.
+    </p>
+
+    <div class="info-title">INFORMASI SISTEM</div>
+
+    <div class="info-item">
+      <div class="info-icon">✦</div>
+      <div>
+        <strong>Algoritma Random Forest</strong><br>
+        <small>Model klasifikasi Machine Learning</small>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon">▤</div>
+      <div>
+        <strong>11 Atribut Penilaian</strong><br>
+        <small>Data demografi dan informasi kredit</small>
+      </div>
+    </div>
+
+    <div class="info-item">
+      <div class="info-icon">✓</div>
+      <div>
+        <strong>Hasil Prediksi Otomatis</strong><br>
+        <small>Keputusan dan tingkat keyakinan model</small>
+      </div>
+    </div>
+
+    <div class="intro-footer">
+      Sistem ini merupakan prototipe pendukung analisis.
+      Keputusan kredit akhir tetap memerlukan penilaian
+      pihak lembaga keuangan.
+    </div>
+  </section>
+
+  <section class="form-card">
+
+    <div class="form-header">
+      <h2>Formulir Prediksi Kredit</h2>
+      <p>
+        Lengkapi informasi calon nasabah berikut untuk
+        melakukan analisis kelayakan pengajuan kredit.
+      </p>
+    </div>
+
+    <div class="section-title">Data Calon Nasabah</div>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select v-model="form.Gender">
+          <option value="1">Laki-laki</option>
+          <option value="0">Perempuan</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Status Pernikahan</label>
+        <select v-model="form.Married">
+          <option value="1">Menikah</option>
+          <option value="0">Belum Menikah</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Jumlah Tanggungan</label>
+        <select v-model="form.Dependents">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3+</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Pendidikan</label>
+        <select v-model="form.Education">
+          <option value="0">Lulusan Perguruan Tinggi</option>
+          <option value="1">Bukan Lulusan PT</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Wiraswasta</label>
+        <select v-model="form.Self_Employed">
+          <option value="0">Tidak</option>
+          <option value="1">Ya</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Riwayat Kredit Sebelumnya</label>
+        <select v-model="form.Credit_History">
+          <option value="1">Baik (Memenuhi Syarat)</option>
+          <option value="0">Bermasalah</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Pendapatan Pemohon (per bulan)</label>
+        <input type="number" min="0" v-model.number="form.ApplicantIncome">
+      </div>
+
+      <div class="form-group">
+        <label>Pendapatan Pasangan (per bulan)</label>
+        <input type="number" min="0" v-model.number="form.CoapplicantIncome">
+      </div>
+
+      <div class="form-group">
+        <label>Jumlah Pinjaman (dalam ribuan)</label>
+        <input type="number" min="0" v-model.number="form.LoanAmount">
+      </div>
+
+      <div class="form-group">
+        <label>Jangka Waktu Cicilan (bulan)</label>
+        <input type="number" min="1" v-model.number="form.Loan_Amount_Term">
+      </div>
+
+      <div class="form-group full">
+        <label>Lokasi Properti</label>
+        <select v-model="form.Property_Area">
+          <option value="2">Perkotaan</option>
+          <option value="1">Semi-Kota</option>
+          <option value="0">Pedesaan</option>
+        </select>
+      </div>
+
+    </div>
+
+    <button class="button" @click="cekKelayakan" :disabled="loading">
+      {{ loading ? 'Sedang Memproses...' : 'Cek Kelayakan Kredit →' }}
+    </button>
+
+    <div v-if="hasil"
+      :class="['hasil', hasil.kode === 1 ? 'setuju' : 'tolak']">
+
+      <strong>Keputusan Sistem: {{ hasil.status }}</strong>
+      <small>Tingkat Keyakinan Model: {{ hasil.keyakinan }}%</small>
+
+    </div>
+
+    <div v-if="pesanError" class="error">
+      {{ pesanError }}
+    </div>
+
+  </section>
+
 </div>
+
+<footer class="footer">
+  Sistem Prediksi Kelayakan Kredit Nasabah | Random Forest Machine Learning
+</footer>
 
 <script>
 const { createApp } = Vue;
+
 createApp({
   data() {
     return {
       form: {
-        Gender: 1, Married: 1, Dependents: 0, Education: 0, Self_Employed: 0,
-        ApplicantIncome: 5000, CoapplicantIncome: 1500, LoanAmount: 120,
-        Loan_Amount_Term: 360, Credit_History: 1, Property_Area: 2
+        Gender: 1,
+        Married: 1,
+        Dependents: 0,
+        Education: 0,
+        Self_Employed: 0,
+        ApplicantIncome: 5000,
+        CoapplicantIncome: 1500,
+        LoanAmount: 120,
+        Loan_Amount_Term: 360,
+        Credit_History: 1,
+        Property_Area: 2
       },
-      hasil: null
+      hasil: null,
+      loading: false,
+      pesanError: ''
     }
   },
+
   methods: {
     async cekKelayakan() {
+      this.loading = true;
+      this.hasil = null;
+      this.pesanError = '';
+
       try {
         const alamatApi = "http://" + "127.0.0.1:5000/prediksi";
+
         const res = await fetch(alamatApi, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify(this.form)
         });
+
+        if (!res.ok) {
+          throw new Error('Server mengembalikan respons error.');
+        }
+
         this.hasil = await res.json();
+
       } catch (err) {
-        alert("Gagal terhubung ke server Python! Pastikan python app.py sedang berjalan di VS Code.");
+        this.pesanError =
+          "Gagal terhubung ke server Python. Pastikan python app.py sedang berjalan di VS Code.";
+      } finally {
+        this.loading = false;
       }
     }
   }
